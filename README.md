@@ -336,7 +336,7 @@ QuickJS runs in the application process. Interrupts are cooperative and cannot p
 
 ## Windows and Linux
 
-Linux ships a prebuilt [QuickJS bridge](https://github.com/abner/quickjs-c-bridge). On Windows, CMake builds the engine and wrappers into one `quickjs_c_bridge.dll` and Flutter bundles it with the app. The first configure downloads a pinned source archive and verifies its SHA-256. For an offline build, set `FETCHCONTENT_SOURCE_DIR_QUICKJS_BRIDGE` to an extracted copy of the revision pinned in [the build file](windows/quickjs/CMakeLists.txt).
+Windows and Linux build the [QuickJS bridge](https://github.com/abner/quickjs-c-bridge) and engine from the same pinned source. Flutter bundles `quickjs_c_bridge.dll` on Windows and `libquickjs_c_bridge_plugin.so` on Linux. The first configure downloads a source archive and verifies its SHA-256. For an offline build, set `FETCHCONTENT_SOURCE_DIR_QUICKJS_BRIDGE` to an extracted copy of the revision pinned in [the build file](quickjs/prepare.cmake).
 
 ## QuickJs Android shared libraries
 
@@ -363,7 +363,9 @@ flutter test
 Windows resolves the DLL by name. Setting `LIBQUICKJSC_TEST_PATH` also makes the control tests require the full set of hooks. On Linux, point it to the shared library directly.
 
 ```sh
-LIBQUICKJSC_TEST_PATH="$PWD/linux/shared/libquickjs_c_bridge_plugin.so" flutter test
+cmake -S linux/quickjs -B build/quickjs -DCMAKE_BUILD_TYPE=Release
+cmake --build build/quickjs
+LIBQUICKJSC_TEST_PATH="$PWD/build/quickjs/libquickjs_c_bridge_plugin.so" flutter test
 ```
 
 To run the test integrated Visual Studio Code, you will need to setup a launcher to the `.vscode/launch.json` file,
